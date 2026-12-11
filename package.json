@@ -10,7 +10,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test:rules": "node scripts/test-rules.mjs"
+    "test:rules": "node scripts/test-rules.mjs",
+    "deploy": "pnpm build && firebase deploy --only auth,firestore,hosting"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

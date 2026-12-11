@@ -31,7 +31,7 @@ pnpm seed           # terminal 2: dados de exemplo (use --limpar para recomeçar
 pnpm dev            # abre o app em http://localhost:5173
 ```
 
-Sem um arquivo `.env`, o app usa os emuladores do projeto `demo-mao-amiga`. Nada vai para a nuvem.
+Em desenvolvimento (sem `.env`), o app usa os emuladores do projeto `demo-mao-amiga`. Nada vai para a nuvem.
 
 ### Contas de exemplo (fictícias)
 
@@ -84,13 +84,17 @@ scripts/test-rules.mjs  testes das regras
 
 A inscrição e a saída são feitas numa transação que também atualiza `taken`. As regras só aceitam a mudança se o contador subir ou descer exatamente 1 e nunca passar de `needed`.
 
-## Publicar num projeto Firebase real
+## Publicação
 
-1. Crie um projeto no console do Firebase, ative **Authentication > E-mail/senha** e o **Firestore**.
-2. Registre um app Web e copie as chaves para `.env` (modelo em `.env.example`).
-3. Troque o projeto em `.firebaserc` e rode:
+O app está publicado em **https://mao-amiga-inovahack.web.app** (projeto Firebase `mao-amiga-inovahack`).
+
+- `.env.production` tem a configuração web do projeto. Essas chaves são públicas por natureza; quem protege os dados são as regras do Firestore. Só o build de produção usa esse arquivo, então `pnpm dev` continua nos emuladores.
+- O `firebase.json` também ativa o login por e-mail e senha no deploy.
+
+Para publicar uma nova versão (build, regras, índices, login e hosting):
 
 ```bash
-pnpm build
-firebase deploy --only firestore,hosting
+pnpm run deploy
 ```
+
+Para usar outro projeto, troque o id em `.firebaserc` e os valores em `.env.production`. O banco precisa existir antes (`firebase firestore:databases:create "(default)" --location southamerica-east1`).
