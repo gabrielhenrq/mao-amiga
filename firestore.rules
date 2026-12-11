@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// Mão Amiga: quem pode ler e escrever cada coleção.
+// users/{uid}             perfil; só o dono lê e escreve (o telefone é privado).
+// actions/{actionId}      ações; leitura pública, escrita do organizador.
+// enrollments/{aid_uid}   inscrições; o id junta ação e voluntário, então só existe uma por pessoa.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function actionDoc(id) { return /databases/$(database)/documents/actions/$(id); }
+    function enrollmentDoc(actionId, userId) { return /databases/$(database)/documents/enrollments/$(actionId + '_' + userId); }
+    function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+
+    match /users/{userId} {
+      function validUser(d) {
+        return d.keys().hasOnly(['name', 'role', 'kind', 'phone', 'city', 'createdAt'])
+          && text(d.name, 2, 80) && d.role in ['voluntario', 'organizador']
+          && d.kind in ['pessoa', 'instituicao'] && text(d.phone, 10, 20) && text(d.city, 2, 60)
+          && d.createdAt is timestamp;
+      }
+      allow read: if signedIn() && uid() == userId;
+      allow create: if signedIn() && uid() == userId && validUser(request.resource.data);
+      allow update: if signedIn() && uid() == userId && validUser(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+    }
+
+    match /actions/{actionId} {
+      function validAction(d) {
+        return d.keys().hasOnly(['title', 'description', 'category', 'date', 'start', 'end', 'place', 'city',
+            'tasks', 'taken', 'organizerId', 'organizerName', 'organizerKind', 'status', 'createdAt'])
+          && text(d.title, 5, 90) && text(d.description, 20, 1500)
+          && d.category in ['quentinhas', 'alimentos', 'roupas', 'comunidade']
+          && d.date is string && d.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.start.matches('^[0-9]{2}:[0-9]{2}$') && d.end.matches('^[0-9]{2}:[0-9]{2}$') && d.end > d.start
+          && text(d.place, 5, 160) && text(d.city, 2, 60)
+          && d.tasks is map && d.tasks.size() >= 1 && d.tasks.size() <= 8 && d.taken is map
+          && d.status in ['aberta', 'cancelada'] && d.createdAt is timestamp;
+      }
+      function owner() { return signedIn() && resource.data.organizerId == uid(); }
+
+      // Muda só a contagem da função escolhida, em 1, junto com a criação ou a remoção da inscrição.
+      function countChange(taskId, delta) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['taken'])
+          && request.resource.data.taken.diff(resource.data.taken).affectedKeys().hasOnly([taskId])
+          && request.resource.data.taken[taskId] == resource.data.taken.get(taskId, 0) + delta;
+      }
+      function joining() {
+        let path = enrollmentDoc(actionId, uid());
+        return !exists(path) && existsAfter(path) && countChange(getAfter(path).data.taskId, 1);
+      }
+      function leaving() {
+        let path = enrollmentDoc(actionId, uid());
+        return exists(path) && !existsAfter(path) && countChange(get(path).data.taskId, -1);
+      }
+
+      allow read: if true;
+      allow create: if signedIn() && me().role == 'organizador' && validAction(request.resource.data)
+        && request.resource.data.organizerId == uid() && request.resource.data.taken.size() == 0
+        && request.resource.data.status == 'aberta';
+      allow update: if (owner() && validAction(request.resource.data)
+          && request.resource.data.organizerId == resource.data.organizerId
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || (signedIn() && (joining() || leaving()));
+      allow delete: if false;
+    }
+
+    match /enrollments/{enrollmentId} {
+      function validEnrollment(d) {
+        let action = get(actionDoc(d.actionId)).data;
+        let after = getAfter(actionDoc(d.actionId)).data;
+        return d.keys().hasOnly(['actionId', 'volunteerId', 'organizerId', 'taskId', 'name', 'phone', 'note', 'createdAt'])
+          && enrollmentId == d.actionId + '_' + uid() && d.volunteerId == uid()
+          && d.organizerId == action.organizerId && action.organizerId != uid() && action.status == 'aberta'
+          && d.taskId in action.tasks && text(d.name, 2, 80) && text(d.phone, 10, 20) && text(d.note, 0, 280)
+          && d.createdAt is timestamp
+          && after.taken[d.taskId] == action.taken.get(d.taskId, 0) + 1
+          && after.taken[d.taskId] <= action.tasks[d.taskId].needed;
+      }
+      // Ler a própria inscrição funciona mesmo antes de ela existir, para a tela saber se a pessoa já entrou.
+      allow get: if signedIn() && (enrollmentId.matches('.*_' + uid())
+        || (resource != null && resource.data.organizerId == uid()));
+      allow list: if signedIn() && (resource.data.volunteerId == uid() || resource.data.organizerId == uid());
+      allow create: if signedIn() && validEnrollment(request.resource.data);
+      // Sai o voluntário ou o organizador o remove; nos dois casos a vaga volta para a contagem.
+      allow delete: if signedIn() && (resource.data.volunteerId == uid() || resource.data.organizerId == uid())
+        && getAfter(actionDoc(resource.data.actionId)).data.taken[resource.data.taskId]
+          == get(actionDoc(resource.data.actionId)).data.taken[resource.data.taskId] - 1;
+      allow update: if false;
+    }
+  }
+}

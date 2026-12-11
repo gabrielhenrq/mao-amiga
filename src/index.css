@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "@fontsource-variable/nunito";
+
+@theme {
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #2b2118;
+  --color-cream: #fff8f0;
+  --color-coral-50: #fff3ef;
+  --color-coral-100: #ffe1d7;
+  --color-coral-500: #ef6a4f;
+  --color-coral-600: #e2553b;
+  --color-coral-700: #b93d27;
+  --color-sun-100: #ffefc2;
+  --color-sun-400: #ffc94a;
+  --color-sun-800: #7a5200;
+  --color-leaf-100: #dcf1e2;
+  --color-leaf-600: #2f8a55;
+  --color-leaf-800: #1e5c38;
+  --animate-rise: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-cream font-sans text-ink antialiased; }
+  :focus-visible { outline: 3px solid var(--color-coral-600); outline-offset: 2px; }
+  ::selection { background: var(--color-sun-400); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
