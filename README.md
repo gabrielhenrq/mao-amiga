@@ -13,6 +13,7 @@ A análise do problema e do modelo de negócio está em [docs/analise.md](docs/a
 3. Quem é voluntário vê as ações abertas, filtra pelo que sabe fazer e se inscreve numa função.
 4. Quem organiza vê os inscritos por função, chama pelo WhatsApp, remove inscrições e cancela ou reabre a ação.
 5. O perfil mostra as ações organizadas e as participações (próximas e passadas). Um voluntário pode passar a organizar pelo perfil.
+6. As telas demonstrativas de planos mostram o plano gratuito (até 10 voluntários por ação) e opções pagas; a tela de apoio apresenta contribuições voluntárias para a plataforma. Contratação e pagamentos ainda não estão habilitados.
 
 ## Tecnologia
 

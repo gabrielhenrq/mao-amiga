@@ -1,4 +1,4 @@
-import { CirclePlus, Search, UserRound, type LucideIcon } from "lucide-react";
+import { CirclePlus, HandHeart, Search, UserRound, type LucideIcon } from "lucide-react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "../hooks/auth";
 import { Logo } from "./logo";
@@ -11,6 +11,7 @@ export function Layout() {
   const items: NavItem[] = [
     { to: "/acoes", label: "Ações", icon: Search },
     ...(profile?.role === "organizador" ? [{ to: "/acoes/nova", label: "Criar ação", icon: CirclePlus }] : []),
+    { to: "/apoie", label: "Apoiar", icon: HandHeart },
     { to: "/perfil", label: "Perfil", icon: UserRound },
   ];
   return (
@@ -29,6 +30,7 @@ export function Layout() {
             </nav>
           ) : (
             <div className="flex gap-2">
+              <Link to="/apoie" className={buttonClass("ghost", "hidden px-4 sm:inline-flex")}>Apoiar</Link>
               <Link to="/entrar" className={buttonClass("ghost", "px-4")}>Entrar</Link>
               <Link to="/cadastro" className={buttonClass("primary", "px-4")}>Criar conta</Link>
             </div>

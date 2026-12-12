@@ -9,6 +9,8 @@ import { Login, Signup } from "./pages/auth";
 import { ManageAction } from "./pages/manage-action";
 import { NotFound } from "./pages/not-found";
 import { Profile } from "./pages/profile";
+import { Plans } from "./pages/plans";
+import { Support } from "./pages/support";
 
 export function App() {
   const { pathname } = useLocation();
@@ -25,6 +27,8 @@ export function App() {
         <Route path="acoes/:id/editar" element={<RequireAuth organizer><ActionForm /></RequireAuth>} />
         <Route path="acoes/:id/inscritos" element={<RequireAuth organizer><ManageAction /></RequireAuth>} />
         <Route path="perfil" element={<RequireAuth><Profile /></RequireAuth>} />
+        <Route path="planos" element={<Plans />} />
+        <Route path="apoie" element={<Support />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

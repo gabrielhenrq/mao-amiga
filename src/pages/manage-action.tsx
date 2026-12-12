@@ -48,6 +48,14 @@ export function ManageAction() {
         </div>
       </header>
 
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-sun-100 p-5">
+        <div>
+          <p className="font-black text-sun-800">Plano gratuito demonstrativo</p>
+          <p className="mt-1 text-ink/80">Até 10 voluntários por ação. Planos pagos permitem mobilizar grupos maiores.</p>
+        </div>
+        <Link to="/planos" className={buttonClass("secondary")}>Conhecer planos</Link>
+      </section>
+
       {tasks.map((t) => {
         const group = people.filter((p) => p.taskId === t.id);
         const Icon = taskKinds[t.kind].icon;

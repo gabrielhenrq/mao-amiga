@@ -17,9 +17,23 @@ export function Profile() {
   return (
     <div className="animate-rise space-y-10">
       <Card profile={profile} />
+      {profile.role === "organizador" && <OrganizerPlan />}
       {profile.role === "organizador" && <MyActions uid={profile.id} />}
       <Participations uid={profile.id} />
     </div>
+  );
+}
+
+function OrganizerPlan() {
+  return (
+    <section aria-labelledby="plano-atual" className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-sun-100 p-5 sm:p-6">
+      <div>
+        <p className="text-sm font-extrabold uppercase tracking-wide text-sun-800">Plano demonstrativo</p>
+        <h2 id="plano-atual" className="mt-1 text-xl font-black">Gratuito · até 10 voluntários por ação</h2>
+        <p className="mt-1 text-ink/75">Precisa mobilizar mais pessoas? Compare as opções para organizadores.</p>
+      </div>
+      <Link to="/planos" className={buttonClass("secondary")}>Ver planos</Link>
+    </section>
   );
 }
 

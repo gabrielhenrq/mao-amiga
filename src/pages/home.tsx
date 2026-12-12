@@ -54,6 +54,17 @@ export function Home() {
           <ul className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{data.slice(0, 3).map((a) => <ActionCard key={a.id} action={a} />)}</ul>
         ) : <p className="mt-6 text-ink/70">Nenhuma ação marcada agora. Que tal criar a primeira?</p>}
       </section>
+
+      <section className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-leaf-100 p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white text-leaf-800"><HandHeart aria-hidden className="size-7" /></span>
+          <div>
+            <h2 className="text-2xl font-black">Ajude o Mão Amiga a continuar conectando pessoas</h2>
+            <p className="mt-1 max-w-2xl text-ink/75">Sua contribuição financeira apoia a manutenção da plataforma e as próximas melhorias.</p>
+          </div>
+        </div>
+        <Link to="/apoie" className={buttonClass("primary", "shrink-0")}>Apoiar a plataforma<ArrowRight aria-hidden className="size-5" /></Link>
+      </section>
     </div>
   );
 }
